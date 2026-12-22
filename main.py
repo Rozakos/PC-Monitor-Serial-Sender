@@ -979,7 +979,7 @@ def get_gpu_counters():
     load = lhm_load if lhm_load >= 0 else min(max(per_type.values(), default=0.0), 100.0)
     used = lhm_used
     if used < 0 and len(counters) > 1:
-        if saw_vram and vram_bytes > 0:
+        if saw_vram:
             used = int(vram_bytes / (1024 * 1024)); _vram_failures = 0
         else:
             _vram_failures += 1
@@ -1108,7 +1108,7 @@ class MonitorThread(threading.Thread):
             f"LSPD={self.link_speed};PG={self.mask};PDLY={cfg['page_delay']};"
             f"PGORD={','.join(str(i) for i in self.page_order)}",
         ]
-        if big:
+        if big or lt:
             parts.append(f"LCD2004={','.join(big)}")
         return ";".join(parts) + "\r\n"
 
