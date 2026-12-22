@@ -170,7 +170,7 @@ CPU=423;RAM=587;GPU=120;DL=45;UL=12;RAMU=9381;RAMT=16384;VRAM=512;VRAMT=2048;TEM
 | `PG` | Page bitmask (bit0=CPU, bit1=GPU, bit2=RAM, bit3=NET) |
 | `PDLY` | Per-page dwell time, ms |
 | `PGORD` | Page display order, e.g. `0,1,2,3` |
-| `LCD2004` | Comma-separated decimal I²C addresses configured as 20×4 (omitted if none) |
+| `LCD2004` | Decimal I²C addresses configured as 20×4; empty for an explicit all-1602 configuration, omitted only when no LCD types are configured |
 
 **Device → host messages the app listens for:**
 

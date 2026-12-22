@@ -70,6 +70,15 @@ class TypeperfParsing(unittest.TestCase):
         finally:
             m.subprocess.check_output = orig
 
+    def test_zero_dedicated_vram_is_a_reading(self):
+        orig, m._vram_failures = m.subprocess.check_output, 0
+        m.subprocess.check_output = lambda *a, **k: self.OUT.replace("1610612736.0", "0.0").encode()
+        try:
+            self.assertEqual(m.get_gpu_counters(), (52.25, 0))
+            self.assertEqual(m._vram_failures, 0)
+        finally:
+            m.subprocess.check_output = orig
+
 
 class FrameFormat(unittest.TestCase):
     def test_frame_field_order(self):
@@ -80,6 +89,13 @@ class FrameFormat(unittest.TestCase):
             t._frame(stats()),
             "CPU=423;RAM=587;GPU=735;DL=45;UL=12;RAMU=9381;RAMT=16384;VRAM=5300;VRAMT=12288;"
             "TEMP=565;GPUT=480;LSPD=1000;PG=5;PDLY=3000;PGORD=2,0;LCD2004=38\r\n")
+
+    def test_all_1602_sends_an_empty_list(self):
+        # A missing field means "all 20x4" to the firmware.
+        t = m.MonitorThread.__new__(m.MonitorThread)
+        t.cfg = {"page_delay": 3000, "lcd_types": {"0x26": "1602", "0x27": "1602"}}
+        t.page_order, t.mask, t.ram_total, t.vram_total, t.link_speed = [0], 1, 16384, 12288, 1000
+        self.assertTrue(t._frame(stats()).endswith(";PGORD=0;LCD2004=\r\n"))
 
 
 if __name__ == "__main__":
